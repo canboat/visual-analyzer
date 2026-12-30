@@ -23,6 +23,7 @@ import {
   getBitEnumeration,
   getFieldTypeEnumeration,
 } from '@canboat/ts-pgns'
+import { pgnMatchesSearch } from '../utils/pgnSearch'
 
 interface PgnBrowserProps {
   onEditPgn?: (definition: Definition, pgnData?: PGN) => void
@@ -410,19 +411,7 @@ export const PgnBrowser: React.FC<PgnBrowserProps> = ({ onEditPgn }) => {
     }
 
     return allPgns.filter((pgn) => {
-      const searchLower = debouncedSearchTerm.toLowerCase()
-      const matchesSearch =
-        debouncedSearchTerm === '' ||
-        pgn.Description.toLowerCase().includes(searchLower) ||
-        pgn.PGN.toString().includes(debouncedSearchTerm) ||
-        pgn.Id.toLowerCase().includes(searchLower) ||
-        (pgn.Explanation && pgn.Explanation.toLowerCase().includes(searchLower)) ||
-        // Only search field names if there's a search term (expensive operation)
-        (debouncedSearchTerm.length > 2 &&
-          pgn.Fields.some(
-            (field) =>
-              field.Name?.toLowerCase().includes(searchLower) || field.Description?.toLowerCase().includes(searchLower),
-          ))
+      const matchesSearch = pgnMatchesSearch(pgn, debouncedSearchTerm)
 
       const matchesCategory =
         selectedCategory === 'all' ||
